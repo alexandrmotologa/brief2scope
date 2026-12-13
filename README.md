@@ -3,6 +3,7 @@
 Client project brief to scoped Work Breakdown Structure (WBS), ambiguity risk auditor, gross margin guard, studio capacity check, and printable A4 Statement of Work cockpit.
 
 <p>
+  <a href="https://brief2scope.vercel.app">Live Demo</a> &bull;
   <a href="docs/ARCHITECTURE.md">Architecture</a> &bull;
   <a href="docs/API.md">API Reference</a> &bull;
   <a href="docs/supabase_schema.sql">Supabase Schema</a> &bull;
