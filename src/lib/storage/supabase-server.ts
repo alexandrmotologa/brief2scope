@@ -45,6 +45,7 @@ export async function loadWorkspaceFromSupabase(
     id: string;
     version: number;
     currency: "EUR" | "USD";
+    active_proposal_id?: string | null;
     policy: WorkspaceState["policy"];
     rate_cards: WorkspaceState["rateCards"];
     metrics: WorkspaceState["metrics"];
@@ -96,12 +97,15 @@ export async function loadWorkspaceFromSupabase(
 
   const proposals = proposalsRaw.map((row) => {
     const totals = row.totals as WorkspaceState["proposals"][number]["totals"];
-    const sprintWeeks = 6;
+    const sprintWeeks = Math.max(1, Number(row.sprint_weeks ?? 6));
+    const source =
+      row.analysis_source === "llm" ? ("llm" as const) : ("deterministic" as const);
+    const provider = String(row.analysis_provider ?? "deterministic");
     return {
       id: String(row.id),
       clientName: String(row.client_name),
       projectTitle: String(row.project_title),
-      summary: "",
+      summary: String(row.summary ?? ""),
       briefText: String(row.brief_text),
       currency: (row.currency === "USD" ? "USD" : "EUR") as "EUR" | "USD",
       discountPercent: Number(row.discount_percent ?? 0),
@@ -122,14 +126,21 @@ export async function loadWorkspaceFromSupabase(
         sprintWeeks,
         rateCards: ws.rate_cards,
         deals,
+        roleBreakdown: totals.roleBreakdown,
+        contingencyRate: totals.contingencyRate,
       }),
       status: String(row.status) as WorkspaceState["proposals"][number]["status"],
-      analysisSource: "deterministic" as const,
-      analysisProvider: "deterministic",
+      analysisSource: source,
+      analysisProvider: provider,
       createdAt: String(row.created_at),
       updatedAt: String(row.updated_at),
     };
   });
+
+  const activeId =
+    ws.active_proposal_id && proposals.some((p) => p.id === ws.active_proposal_id)
+      ? ws.active_proposal_id
+      : (proposals[0]?.id ?? null);
 
   return {
     workspaceId: ws.id,
@@ -138,7 +149,7 @@ export async function loadWorkspaceFromSupabase(
     policy: ws.policy,
     rateCards: ws.rate_cards,
     proposals,
-    activeProposalId: proposals[0]?.id ?? null,
+    activeProposalId: activeId,
     deals,
     auditLog: auditRaw.map((a) => ({
       id: String(a.id),
@@ -174,6 +185,7 @@ export async function saveWorkspaceToSupabase(
       id: state.workspaceId,
       version: state.version,
       currency: state.currency,
+      active_proposal_id: state.activeProposalId,
       policy: state.policy,
       rate_cards: state.rateCards,
       metrics: state.metrics,
@@ -182,7 +194,17 @@ export async function saveWorkspaceToSupabase(
   });
   if (!wsRes.ok) return false;
 
-  if (state.proposals.length > 0) {
+  if (state.proposals.length === 0) {
+    await fetch(
+      `${env.url}/rest/v1/brief2scope_proposals?workspace_id=eq.${encodeURIComponent(state.workspaceId)}`,
+      { method: "DELETE", headers }
+    );
+  } else {
+    const keepIds = state.proposals.map((p) => p.id).join(",");
+    await fetch(
+      `${env.url}/rest/v1/brief2scope_proposals?workspace_id=eq.${encodeURIComponent(state.workspaceId)}&id=not.in.(${encodeURIComponent(keepIds)})`,
+      { method: "DELETE", headers }
+    );
     await fetch(`${env.url}/rest/v1/brief2scope_proposals`, {
       method: "POST",
       headers,
@@ -192,10 +214,12 @@ export async function saveWorkspaceToSupabase(
           workspace_id: state.workspaceId,
           client_name: p.clientName,
           project_title: p.projectTitle,
+          summary: p.summary,
           brief_text: p.briefText,
           currency: p.currency,
           discount_percent: p.discountPercent,
           include_buffer_in_price: p.includeBufferInPrice,
+          sprint_weeks: p.sprintWeeks,
           work_packages: p.workPackages,
           ambiguities: p.ambiguities,
           assumptions: p.assumptions,
@@ -203,6 +227,8 @@ export async function saveWorkspaceToSupabase(
           clarification_email: p.clarificationEmail,
           totals: p.totals,
           status: p.status,
+          analysis_source: p.analysisSource,
+          analysis_provider: p.analysisProvider,
           created_at: p.createdAt,
           updated_at: p.updatedAt,
         }))
@@ -210,11 +236,11 @@ export async function saveWorkspaceToSupabase(
     });
   }
 
+  await fetch(
+    `${env.url}/rest/v1/brief2scope_deals?workspace_id=eq.${encodeURIComponent(state.workspaceId)}`,
+    { method: "DELETE", headers }
+  );
   if (state.deals.length > 0) {
-    await fetch(
-      `${env.url}/rest/v1/brief2scope_deals?workspace_id=eq.${encodeURIComponent(state.workspaceId)}`,
-      { method: "DELETE", headers }
-    );
     await fetch(`${env.url}/rest/v1/brief2scope_deals`, {
       method: "POST",
       headers,

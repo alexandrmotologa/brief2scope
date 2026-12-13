@@ -131,11 +131,10 @@ export function calculateEstimation(input: CalculateEstimationInput): Estimation
       ? roundPercent(((quotedRevenue - baseCost) / quotedRevenue) * 100)
       : 0;
 
-  // When buffer is absorbed internally (not billed), evaluate margin against buffered delivery cost
-  const deliveryCostForMargin = input.includeBufferInPrice ? bufferedCost : bufferedCost;
+  // Risk-adjusted margin always evaluates against buffered delivery cost
   const effectiveMarginPercent =
     quotedRevenue > 0
-      ? roundPercent(((quotedRevenue - deliveryCostForMargin) / quotedRevenue) * 100)
+      ? roundPercent(((quotedRevenue - bufferedCost) / quotedRevenue) * 100)
       : 0;
 
   const marginVerdict =

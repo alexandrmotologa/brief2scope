@@ -9,6 +9,7 @@ import {
   Clock,
   PaperPlaneTilt,
   ShieldWarning,
+  Trash,
   UsersThree,
 } from "@phosphor-icons/react";
 import { ProposalStatusBadge } from "@/components/shared/StatusBadge";
@@ -17,7 +18,7 @@ import { formatMoney } from "@/lib/utils/download";
 
 export default function CommandCenterPage() {
   const router = useRouter();
-  const { state, hydrated, setActiveProposalId } = useWorkspace();
+  const { state, hydrated, setActiveProposalId, deleteProposal } = useWorkspace();
 
   const pendingProposals = state.proposals.filter(
     (p) => p.status !== "KICKOFF_LAUNCHED"
@@ -143,8 +144,18 @@ export default function CommandCenterPage() {
           </span>
         </div>
 
-        {/* Mobile cards */}
-        <div className="divide-y divide-slate-200 md:hidden">
+        {state.proposals.length === 0 ? (
+          <div className="p-8 text-center text-sm text-slate-600">
+            No scoped proposals in this workspace yet. Start from{" "}
+            <Link href="/scoping" className="font-semibold text-[#1d4ed8] underline">
+              Brief Scoping
+            </Link>
+            .
+          </div>
+        ) : (
+          <>
+            {/* Mobile cards */}
+            <div className="divide-y divide-slate-200 md:hidden">
           {state.proposals.map((prop) => {
             const marginLow =
               prop.totals.effectiveMarginPercent < prop.totals.minMarginPercent;
@@ -198,6 +209,14 @@ export default function CommandCenterPage() {
                       {" "}
                       mobile for {prop.projectTitle}
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteProposal(prop.id)}
+                    aria-label={`Delete proposal ${prop.projectTitle} (mobile)`}
+                    className="no-wrap-control inline-flex cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-600 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash size={14} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -272,6 +291,14 @@ export default function CommandCenterPage() {
                             for {prop.projectTitle}
                           </span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteProposal(prop.id)}
+                          aria-label={`Delete proposal ${prop.projectTitle}`}
+                          className="no-wrap-control inline-flex cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash size={14} aria-hidden="true" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -280,6 +307,8 @@ export default function CommandCenterPage() {
             </tbody>
           </table>
         </div>
+          </>
+        )}
       </section>
 
       {/* Autopilot vs Human Gate Matrix + Audit & Outbox */}

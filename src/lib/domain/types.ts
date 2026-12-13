@@ -155,6 +155,15 @@ export const CapacityCheckSchema = z.object({
   status: z.enum(["FIT", "CAPACITY_BOTTLENECK"]),
   earliestStartWeek: z.number().int().min(1),
   overageHoursPerWeek: z.number(),
+  roleBottlenecks: z
+    .array(
+      z.object({
+        role: z.enum(ROLE_CODES),
+        requiredWeeklyHours: z.number(),
+        weeklyCapacityHours: z.number(),
+      })
+    )
+    .default([]),
 });
 export type CapacityCheck = z.infer<typeof CapacityCheckSchema>;
 

@@ -183,6 +183,8 @@ function buildSeedProposal(params: {
     sprintWeeks: params.preset.sprintWeeks,
     rateCards: DEFAULT_RATE_CARDS,
     deals: DEFAULT_STUDIO_DEALS,
+    roleBreakdown: estimation.roleBreakdown,
+    contingencyRate: estimation.contingencyRate,
   });
 
   const clarificationEmail = buildClarificationEmailDraft({

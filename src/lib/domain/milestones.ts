@@ -1,7 +1,9 @@
 import { roundMoney } from "./estimator";
 import type {
   CapacityCheck,
+  EstimationSummary,
   MilestoneItem,
+  RoleCode,
   RoleRate,
   StudioDeal,
 } from "./types";
@@ -93,6 +95,8 @@ export function evaluateStudioCapacity(params: {
   sprintWeeks: number;
   rateCards: RoleRate[];
   deals: StudioDeal[];
+  roleBreakdown?: EstimationSummary["roleBreakdown"];
+  contingencyRate?: number;
 }): CapacityCheck {
   const sprintWeeks = Math.max(1, params.sprintWeeks);
   const totalStudioWeeklyHours = params.rateCards.reduce(
@@ -111,6 +115,30 @@ export function evaluateStudioCapacity(params: {
   );
   const requiredWeeklyHours =
     Math.round((params.bufferedHours / sprintWeeks) * 10) / 10;
+
+  // Check per-role weekly demand against individual role capacity
+  const roleBottlenecks: Array<{
+    role: RoleCode;
+    requiredWeeklyHours: number;
+    weeklyCapacityHours: number;
+  }> = [];
+
+  if (params.roleBreakdown) {
+    const rateMap = new Map(params.rateCards.map((c) => [c.role, c]));
+    const multiplier = 1 + Math.max(0, params.contingencyRate ?? 0);
+    for (const item of params.roleBreakdown) {
+      const cap = rateMap.get(item.role)?.weeklyCapacityHours ?? 0;
+      const reqPerWeek =
+        Math.round(((item.hours * multiplier) / sprintWeeks) * 10) / 10;
+      if (reqPerWeek > cap && item.hours > 0) {
+        roleBottlenecks.push({
+          role: item.role,
+          requiredWeeklyHours: reqPerWeek,
+          weeklyCapacityHours: cap,
+        });
+      }
+    }
+  }
 
   let earliestStartWeek = 1;
   if (requiredWeeklyHours > availableWeeklyHours) {
@@ -141,17 +169,18 @@ export function evaluateStudioCapacity(params: {
     Math.round((requiredWeeklyHours - availableWeeklyHours) * 10) / 10
   );
 
+  const hasBottleneck =
+    requiredWeeklyHours > availableWeeklyHours || roleBottlenecks.length > 0;
+
   return {
     totalStudioWeeklyHours,
     allocatedWeeklyHours: allocatedAtWeek1,
     availableWeeklyHours,
     requiredWeeklyHours,
     sprintWeeks,
-    status:
-      requiredWeeklyHours > availableWeeklyHours
-        ? "CAPACITY_BOTTLENECK"
-        : "FIT",
+    status: hasBottleneck ? "CAPACITY_BOTTLENECK" : "FIT",
     earliestStartWeek,
     overageHoursPerWeek,
+    roleBottlenecks,
   };
 }

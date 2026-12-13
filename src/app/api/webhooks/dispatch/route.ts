@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
-import { extractClientIp, validateWebhookUrl } from "@/lib/utils/security";
+import {
+  extractClientIp,
+  validateWebhookUrlWithDns,
+} from "@/lib/utils/security";
 
 const WebhookDispatchSchema = z.object({
   webhookUrl: z.string().trim().min(1).max(1024),
@@ -41,7 +44,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const urlCheck = validateWebhookUrl(parsed.data.webhookUrl);
+  const urlCheck = await validateWebhookUrlWithDns(parsed.data.webhookUrl);
   if (!urlCheck.valid || !urlCheck.normalizedUrl) {
     return NextResponse.json(
       { error: urlCheck.reason || "Blocked webhook URL." },

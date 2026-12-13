@@ -132,6 +132,29 @@ describe("brief2scope domain engine", () => {
     expect(cap.earliestStartWeek).toBe(4);
   });
 
+  it("flags per-role bottleneck even when total studio weekly hours look free", () => {
+    const cap = evaluateStudioCapacity({
+      bufferedHours: 200,
+      sprintWeeks: 2,
+      rateCards: DEFAULT_RATE_CARDS,
+      deals: [],
+      roleBreakdown: [
+        { role: "FE", label: "Frontend", hours: 20, billRate: 95, costRate: 48, revenue: 1900, cost: 960 },
+        { role: "BE", label: "Backend", hours: 20, billRate: 110, costRate: 55, revenue: 2200, cost: 1100 },
+        { role: "AI", label: "AI", hours: 100, billRate: 135, costRate: 68, revenue: 13500, cost: 6800 },
+        { role: "QA", label: "QA", hours: 10, billRate: 75, costRate: 36, revenue: 750, cost: 360 },
+        { role: "PM", label: "PM", hours: 10, billRate: 90, costRate: 44, revenue: 900, cost: 440 },
+      ],
+      contingencyRate: 0.1,
+    });
+    expect(cap.availableWeeklyHours).toBe(280);
+    expect(cap.requiredWeeklyHours).toBe(100);
+    expect(cap.status).toBe("CAPACITY_BOTTLENECK");
+    expect(cap.roleBottlenecks).toHaveLength(1);
+    expect(cap.roleBottlenecks[0]?.role).toBe("AI");
+    expect(cap.roleBottlenecks[0]?.requiredWeeklyHours).toBe(55);
+  });
+
   it("detects multiple scope-creep traps and drafts client clarification email", () => {
     const text =
       "We need a fast scalable portal with user login, Stripe API integration, AI copilot, and historical CSV data migration.";

@@ -69,6 +69,12 @@ interface WorkspaceContextValue {
   ) => void;
   insertAssumptionClause: (proposalId: string, flag: AmbiguityFlag) => boolean;
   removeAssumptionClause: (proposalId: string, assumptionId: string) => void;
+  addWorkPackage: (
+    proposalId: string,
+    pkg: Omit<WorkPackageItem, "id">
+  ) => void;
+  removeWorkPackage: (proposalId: string, packageId: string) => void;
+  deleteProposal: (proposalId: string) => void;
   updateMilestoneTemplates: (
     proposalId: string,
     templates: Array<{
@@ -134,6 +140,8 @@ function recalculateProposal(
     sprintWeeks: proposal.sprintWeeks,
     rateCards,
     deals,
+    roleBreakdown: totals.roleBreakdown,
+    contingencyRate: totals.contingencyRate,
   });
 
   let nextStatus = proposal.status;
@@ -261,6 +269,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         sprintWeeks: input.sprintWeeks,
         rateCards: state.rateCards,
         deals: state.deals,
+        roleBreakdown: data.estimation.roleBreakdown,
+        contingencyRate: data.estimation.contingencyRate,
       });
 
       const initialStatus: ProposalRecord["status"] =
@@ -708,9 +718,85 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [commitState]
   );
 
+  const addWorkPackage = useCallback(
+    (proposalId: string, pkg: Omit<WorkPackageItem, "id">) => {
+      commitState((prev) => ({
+        ...prev,
+        proposals: prev.proposals.map((p) => {
+          if (p.id !== proposalId) return p;
+          const nextPkg: WorkPackageItem = { ...pkg, id: makeId("wp") };
+          return recalculateProposal(
+            { ...p, workPackages: [...p.workPackages, nextPkg] },
+            prev.rateCards,
+            prev.policy,
+            prev.deals
+          );
+        }),
+      }));
+    },
+    [commitState]
+  );
+
+  const removeWorkPackage = useCallback(
+    (proposalId: string, packageId: string) => {
+      commitState((prev) => ({
+        ...prev,
+        proposals: prev.proposals.map((p) => {
+          if (p.id !== proposalId || p.workPackages.length <= 1) return p;
+          return recalculateProposal(
+            {
+              ...p,
+              workPackages: p.workPackages.filter((wp) => wp.id !== packageId),
+            },
+            prev.rateCards,
+            prev.policy,
+            prev.deals
+          );
+        }),
+      }));
+    },
+    [commitState]
+  );
+
+  const deleteProposal = useCallback(
+    (proposalId: string) => {
+      commitState((prev) => {
+        const remaining = prev.proposals.filter((p) => p.id !== proposalId);
+        const nextActive =
+          prev.activeProposalId === proposalId
+            ? (remaining[0]?.id ?? null)
+            : prev.activeProposalId;
+        return {
+          ...prev,
+          proposals: remaining,
+          activeProposalId: nextActive,
+          auditLog: [
+            {
+              id: makeId("aud"),
+              actor: "Solutions Lead",
+              action: "PROPOSAL_DELETED",
+              targetId: proposalId,
+              summary: `Removed proposal ${proposalId} from active pipeline.`,
+              createdAt: new Date().toISOString(),
+            },
+            ...prev.auditLog,
+          ].slice(0, 50),
+        };
+      });
+    },
+    [commitState]
+  );
+
   const resetWorkspace = useCallback(() => {
     const fresh = resetLocalWorkspace();
     setState(fresh);
+    fetch("/api/workspace", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fresh),
+    }).catch(() => {
+      // Local storage remains authoritative in local mode
+    });
   }, []);
 
   const activeProposal =
@@ -731,6 +817,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         updateProposalConfig,
         insertAssumptionClause,
         removeAssumptionClause,
+        addWorkPackage,
+        removeWorkPackage,
+        deleteProposal,
         updateMilestoneTemplates,
         requestClientClarifications,
         approveAndLaunchKickoff,

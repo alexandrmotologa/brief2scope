@@ -1,3 +1,4 @@
+import dns from "node:dns/promises";
 import net from "node:net";
 
 const BLOCKED_HOSTNAMES = new Set([
@@ -100,6 +101,50 @@ export function validateWebhookUrl(rawUrl: string): WebhookUrlValidationResult {
   }
 
   return { valid: true, normalizedUrl: parsed.toString() };
+}
+
+export async function validateWebhookUrlWithDns(
+  rawUrl: string
+): Promise<WebhookUrlValidationResult> {
+  const syncCheck = validateWebhookUrl(rawUrl);
+  if (!syncCheck.valid || !syncCheck.normalizedUrl) {
+    return syncCheck;
+  }
+
+  const host = new URL(syncCheck.normalizedUrl).hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
+  if (net.isIP(host) !== 0) {
+    return syncCheck;
+  }
+
+  try {
+    const records = await dns.lookup(host, { all: true });
+    if (records.length === 0) {
+      return { valid: false, reason: "Webhook hostname could not be resolved." };
+    }
+    for (const rec of records) {
+      if (rec.family === 4 && isPrivateIpv4(rec.address)) {
+        return {
+          valid: false,
+          reason: "Webhook hostname resolves to a private or loopback IPv4 address.",
+        };
+      }
+      if (rec.family === 6 && isPrivateIpv6(rec.address)) {
+        return {
+          valid: false,
+          reason: "Webhook hostname resolves to a private or loopback IPv6 address.",
+        };
+      }
+    }
+  } catch {
+    return {
+      valid: false,
+      reason: "Webhook hostname failed DNS resolution.",
+    };
+  }
+
+  return syncCheck;
 }
 
 export function sanitizeBriefText(raw: string, maxChars = 20000): {

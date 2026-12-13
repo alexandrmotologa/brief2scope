@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   CheckCircle,
   DownloadSimple,
+  Plus,
   Printer,
   RocketLaunch,
   ShieldWarning,
@@ -240,7 +241,7 @@ function ProposalSowView({
                   />
                 </div>
 
-                <div className="sm:col-span-5">
+                <div className="sm:col-span-4">
                   <label
                     htmlFor={`ms-trigger-${ms.id}`}
                     className="block text-[11px] font-semibold text-slate-600"
@@ -257,42 +258,78 @@ function ProposalSowView({
                     className="mt-1 w-full rounded border bg-white px-2.5 py-1.5 text-xs text-slate-900"
                   />
                 </div>
+                <div className="flex items-end justify-end sm:col-span-1">
+                  <button
+                    type="button"
+                    disabled={milestoneDraft.length <= 1}
+                    onClick={() =>
+                      setMilestoneDraft((prev) =>
+                        prev.filter((_, i) => i !== idx)
+                      )
+                    }
+                    aria-label={`Remove milestone ${ms.label}`}
+                    className="cursor-pointer rounded border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Trash size={14} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setMilestoneDraft([
-                  {
-                    id: "ms_deposit",
-                    label: "Deposit / Kickoff",
-                    percentage: 30,
-                    amount: 0,
-                    dueTrigger: "Upon SOW signature and sprint kickoff",
-                  },
-                  {
-                    id: "ms_beta",
-                    label: "Beta / Staging Delivery",
-                    percentage: 40,
-                    amount: 0,
-                    dueTrigger: "Upon staging environment deployment and UAT start",
-                  },
-                  {
-                    id: "ms_production",
-                    label: "Production / Go-Live",
-                    percentage: 30,
-                    amount: 0,
-                    dueTrigger: "Upon production release and final acceptance sign-off",
-                  },
-                ])
-              }
-              className="no-wrap-control cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Reset 30 / 40 / 30
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setMilestoneDraft((prev) => [
+                    ...prev,
+                    {
+                      id: `ms_custom_${prev.length + 1}`,
+                      label: `Milestone ${prev.length + 1}`,
+                      percentage: 0,
+                      amount: 0,
+                      dueTrigger: "Upon milestone acceptance",
+                    },
+                  ])
+                }
+                className="no-wrap-control inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <Plus size={14} aria-hidden="true" />
+                <span>Add Milestone</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setMilestoneDraft([
+                    {
+                      id: "ms_deposit",
+                      label: "Deposit / Kickoff",
+                      percentage: 30,
+                      amount: 0,
+                      dueTrigger: "Upon SOW signature and sprint kickoff",
+                    },
+                    {
+                      id: "ms_beta",
+                      label: "Beta / Staging Delivery",
+                      percentage: 40,
+                      amount: 0,
+                      dueTrigger: "Upon staging environment deployment and UAT start",
+                    },
+                    {
+                      id: "ms_production",
+                      label: "Production / Go-Live",
+                      percentage: 30,
+                      amount: 0,
+                      dueTrigger: "Upon production release and final acceptance sign-off",
+                    },
+                  ])
+                }
+                className="no-wrap-control cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Reset 30 / 40 / 30
+              </button>
+            </div>
 
             <button
               type="button"
