@@ -719,20 +719,18 @@ export default function ScopingWorkbenchPage() {
                   </div>
                 )}
 
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[660px] border-collapse text-left text-xs">
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-600">
-                        <th className="px-4 py-2.5">Deliverable</th>
+                        <th className="px-3 py-2.5">Deliverable</th>
                         {ROLE_CODES.map((role) => (
-                          <th key={role} className="px-2 py-2.5 text-center">
+                          <th key={role} className="px-1.5 py-2.5 text-center">
                             {role}
                           </th>
                         ))}
-                        <th className="px-3 py-2.5 text-right">Row Total</th>
-                        <th className="px-3 py-2.5 text-right">
-                          <span className="sr-only">Delete row</span>
-                        </th>
+                        <th className="px-2.5 py-2.5 text-right">Total</th>
+                        <th className="px-2.5 py-2.5 text-right">Del</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
@@ -768,7 +766,7 @@ export default function ScopingWorkbenchPage() {
                                       e.target.value
                                     )
                                   }
-                                  className="w-14 rounded border bg-white px-1.5 py-1 text-center font-mono text-xs text-slate-900 tabular-nums"
+                                  className="w-11 rounded border bg-white px-1 py-1 text-center font-mono text-xs text-slate-900 tabular-nums"
                                 />
                               </td>
                             ))}

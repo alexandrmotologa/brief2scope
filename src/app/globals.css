@@ -35,6 +35,7 @@ pre {
 
 /* Prevent label wrapping across buttons, tabs, and status badges */
 .no-wrap-control {
+  position: relative;
   white-space: nowrap;
   flex-shrink: 0;
 }
