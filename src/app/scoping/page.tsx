@@ -202,7 +202,7 @@ export default function ScopingWorkbenchPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Pane: Clean Empty-Default Brief Intake & Rate Parameters */}
-        <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <section className="min-w-0 space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Client Brief Intake
@@ -423,7 +423,7 @@ export default function ScopingWorkbenchPage() {
         </section>
 
         {/* Right Pane: Structured WBS, Margin Guardrail, Ambiguities & Clarification Email */}
-        <section className="space-y-6 lg:col-span-7">
+        <section className="min-w-0 space-y-6 lg:col-span-7">
           {!activeProposal ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
               <p className="text-sm font-medium text-slate-800">
@@ -630,7 +630,7 @@ export default function ScopingWorkbenchPage() {
               </div>
 
               {/* Editable Role-by-Role WBS Matrix */}
-              <div className="rounded-xl border border-slate-200 bg-white">
+              <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
                   <h3 className="text-sm font-semibold text-slate-900">
                     Work Breakdown Structure (Hours by Role)

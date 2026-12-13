@@ -154,8 +154,8 @@ export default function CommandCenterPage() {
           </div>
         ) : (
           <>
-            {/* Mobile cards */}
-            <div className="divide-y divide-slate-200 md:hidden">
+            {/* Mobile & tablet cards */}
+            <div className="divide-y divide-slate-200 lg:hidden">
           {state.proposals.map((prop) => {
             const marginLow =
               prop.totals.effectiveMarginPercent < prop.totals.minMarginPercent;
@@ -224,7 +224,7 @@ export default function CommandCenterPage() {
           })}
         </div>
 
-        <div className="hidden overflow-x-auto md:block">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
@@ -313,7 +313,7 @@ export default function CommandCenterPage() {
 
       {/* Autopilot vs Human Gate Matrix + Audit & Outbox */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
           <h2 className="text-base font-semibold text-slate-900">
             Autopilot vs. Human Gate Matrix
           </h2>
@@ -346,7 +346,7 @@ export default function CommandCenterPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">
               Audit Trail & Integration Outbox
