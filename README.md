@@ -49,16 +49,13 @@ Software agencies and solutions engineering teams lose margin during pre-sales s
 
 ## Ecosystem Positioning (`0%` Overlap)
 
-Audited across `B:\workgit` to maintain strict boundaries across adjacent tools:
+Maintains strict boundaries alongside adjacent public repositories:
 
 | Project | Stage & Input | Core Output |
 | :--- | :--- | :--- |
-| `redlinepilot` | Post-scope legal `.docx` contracts | OpenXML tracked-change redlines against clause playbooks |
-| `call2ops` | Post-call `.vtt` / `.srt` transcripts | Policy-checked CRM, Linear, and `n8n` action payloads |
-| `rfpforge` | Enterprise `.xlsx` / `.csv` InfoSec questionnaires | RAG-cited compliance spreadsheet responses |
-| `formpilot` | Inbound sales lead emails & web forms | Deduplicated CRM records and ICP qualification scores |
-| `hr-autopilot` | Post-hire employee lifecycle | Onboarding kits, leave overlap checks, and exit payroll |
-| `hirescore` | Pre-hire JD and candidate CVs | Evidence-cited candidate rubrics and `.ics` interview slots |
+| [formpilot](https://github.com/alexandrmotologa/formpilot) | Inbound sales lead emails & web forms | Deduplicated CRM records and ICP qualification scores |
+| [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot) | Post-hire employee lifecycle | Onboarding kits, leave overlap checks, and exit payroll |
+| [hirescore](https://github.com/alexandrmotologa/hirescore) | Pre-hire JD and candidate CVs | Evidence-cited candidate rubrics and `.ics` interview slots |
 | **`brief2scope`** | **Pre-project client product briefs** | **Role WBS, scope-creep flags, 35% margin gate, capacity check & A4 SOW** |
 
 ## Stack

@@ -2,7 +2,7 @@
 
 > **Client Project Brief to Scoped Estimate, Ambiguity Risk Auditor & Milestone Kickoff Cockpit**  
 > **Target Positioning:** AI Automation Architect, Solutions Engineering Lead, B2B SaaS & Agency Systems Engineer  
-> **Ecosystem Synergy:** Distinct upstream pre-project scoping workbench (`0%` overlap with `redlinepilot` legal `.docx` redlining, `call2ops` meeting transcripts, `rfpforge` InfoSec questionnaires, and `hr-autopilot` internal HR ops)
+> **Ecosystem Synergy:** Distinct upstream pre-project scoping workbench (`0%` overlap with [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot) internal HR ops)
 
 ---
 
@@ -14,17 +14,13 @@ Software agencies, digital product studios, and B2B consulting teams lose margin
 2. **Hidden Scope Creep Traps**: Estimators miss unpriced compliance, migration, or third-party integration assumptions, leading to unprofitable fixed-price contracts.
 3. **Manual Proposal & Kickoff Assembly**: Translating raw requirements into role-based effort breakdowns (Backend, Frontend, QA, PM), milestone billing schedules, printable SOW summaries, and team kickoff tasks takes 3 to 5 hours per lead.
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (`0%` Overlap)
-An audit of the existing projects in `B:\workgit` confirms zero functional duplication:
-- **`redlinepilot`**: Redlines existing legal `.docx` contracts against corporate negotiation playbooks using OpenXML tracked changes.
-- **`call2ops`**: Compiles multi-speaker `.vtt` and `.srt` call transcripts into CRM, Linear, and `n8n` action payloads.
-- **`rfpforge`**: Auto-responds to enterprise InfoSec and vendor compliance `.xlsx` or `.csv` questionnaires via cited RAG.
-- **`formpilot`**: Ingests inbound lead emails and web forms into CRM deduplication and ICP scoring pipelines.
-- **`hr-autopilot`**: Manages post-hire employee onboarding, leave overlap analysis, and exit payroll liquidation.
-- **`hirescore`**: Evaluates pre-hire Job Descriptions against multi-CV candidate batches with blind review and interview slot scheduling.
-- **`docudrift`**: Detects documentation drift across AST code diffs and opens synchronized GitHub PRs.
-- **`sop2flow`**: Compiles natural-language operational SOPs into hardened `n8n` DAG workflows.
-- **`brief2scope`** *(This Project)*: Operates strictly at the **pre-project commercial scoping and solutions engineering** stage. It transforms raw client product briefs (PDF/DOCX/TXT/EML/Email) into role-based WBS hour matrices (`FE`, `BE`, `AI`, `QA`, `PM`), surfaces ambiguity and scope-creep traps with one-click protective SOW assumption clauses, enforces a deterministic contingency buffer and gross margin guardrail (`>= 35%` default), checks weekly team capacity bottlenecks, drafts client clarification emails, splits payment milestones (`100%` invariant), and exports printable A4 Scope/SOW proposals with Outbox kickoff dispatches. Once scope is approved, contract legal redlining belongs to `redlinepilot` and post-kickoff meeting transcripts belong to `call2ops`.
+### 1.2 Ecosystem Positioning (`0%` Overlap)
+Comparison against companion public repositories confirms zero functional duplication:
+- **[formpilot](https://github.com/alexandrmotologa/formpilot)**: Ingests inbound lead emails and web forms into CRM deduplication and ICP scoring pipelines.
+- **[hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot)**: Manages post-hire employee onboarding, leave overlap analysis, and exit payroll liquidation.
+- **[hirescore](https://github.com/alexandrmotologa/hirescore)**: Evaluates pre-hire Job Descriptions against multi-CV candidate batches with blind review and interview slot scheduling.
+- **[sop2flow](https://github.com/alexandrmotologa/sop2flow)**: Compiles natural-language operational SOPs into hardened `n8n` DAG workflows.
+- **`brief2scope`** *(This Project)*: Operates strictly at the **pre-project commercial scoping and solutions engineering** stage. It transforms raw client product briefs (PDF/DOCX/TXT/EML/Email) into role-based WBS hour matrices (`FE`, `BE`, `AI`, `QA`, `PM`), surfaces ambiguity and scope-creep traps with one-click protective SOW assumption clauses, enforces a deterministic contingency buffer and gross margin guardrail (`>= 35%` default), checks weekly team capacity bottlenecks, drafts client clarification emails, splits payment milestones (`100%` invariant), and exports printable A4 Scope/SOW proposals with Outbox kickoff dispatches.
 
 ### 1.3 Portfolio, GitHub & LinkedIn Positioning
 - **GitHub Metadata Coupling (12 Topics across 4 dimensions)**:
@@ -127,7 +123,7 @@ Compares required weekly sprint hours against active studio capacity in Supabase
 ## 6. Directory Structure & Persistence
 
 ```text
-B:\workgit\brief2scope\
+brief2scope/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Scoping Command Center
